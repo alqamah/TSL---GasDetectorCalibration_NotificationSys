@@ -1,0 +1,80 @@
+function main(workbook: ExcelScript.Workbook) {
+    console.log("START");
+
+    let sendEmail = 0;
+
+    let emailSub = `ALERT: FMM-Infra Store — Gas Detector Calibration Date Incoming/Due`;
+
+    let footer = `
+<p>
+This message has been sent to you from <b>GAS DETECTOR CALIBRATION MONITORING SYSTEM,</b><br>
+FMM–Infrastructure, Tata Steel Ltd.<br><br>
+If you wish to update the Gas-Detector Due-date or unsubscribe from these notifications, please fill the form below or contact:<b>
+alqama.hasnain@tatasteel.com or +91‑8050509173.</b>
+</p>
+<p>
+Thanks and regards,<br>
+Alqama H. (832659)<br>
+Tata Steel Ltd.
+</p>
+`;
+
+
+    let ss = workbook.getWorksheet("INFRA");
+
+    //let emailRowNo = 9;
+    //let emailList: string[] = [];
+    let i = 1;
+    let emailBody = `The following Gas Detectors require your attention:</br>`;
+
+    console.log(ss.getCell(1, 4).getText());
+
+    // Email list capture
+    // let item = ss.getCell(i, emailRowNo).getText();
+    // while (item !== "") {
+    //     emailList.push(item);
+    //     item = ss.getCell(++i, emailRowNo).getText();
+    // }
+
+    let row = 1;
+    let col = 4; // DUE_STAT (E)
+    let c = 1;
+
+    while (true) {
+        let currCell = ss.getCell(row, col).getText();
+        if (currCell === "") break;
+
+        if (currCell !== "OK") {
+            sendEmail = 1;
+            emailBody += `
+<p>
+<b>${c}. DUE_STATUS: ${ss.getCell(row, 4).getText()}</b><br>
+GAS_DETECTOR_NO: ${ss.getCell(row, 1).getText()}<br>
+CALIBRATION_DATE: ${ss.getCell(row, 2).getText()}<br>
+DUE_DATE: ${ss.getCell(row, 3).getText()}<br>
+</p>
+<hr>
+`;
+            c++;
+        }
+        row++;
+    }
+    emailBody += footer;
+    console.log(`email-body: \n${emailBody}`)
+    return {
+        //emailList: emailList.join(";"),
+        emailSub,
+        emailBody,
+        sendEmail
+    };
+}
+
+
+
+/*
+A: SLN
+B: GAS DETECTOR ID
+C: CAL DATE
+D: DUE DATE
+E: DUE STAT
+*/
